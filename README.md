@@ -1,6 +1,6 @@
 # DeltaAIG — Web AI Chatbot Berbasis Neo4j Knowledge Graph (*Deltarune* Chapter 1–5)
 
-**DeltaAIG** adalah aplikasi web AI Chatbot interaktif dengan gaya percakapan modern ala **ChatGPT**, transparansi proses pencarian real-time (SSE) ala **AskQuran**, serta **Knowledge Graph Explorer** yang terhubung langsung ke **Neo4j Desktop**. Aplikasi ini dibangun khusus untuk ensiklopedia cerita, panduan bermain (*boss*, *enemy*, *puzzle*, *item*, *spell*), OST, lokasi (*Dark World* / *Light World*), serta jalur rute (*Normal*, *Weird Route*, *Sword*, *Shadow Crystal*, *No-Recruit*) pada game **Deltarune (Chapter 1–5)**.
+**DeltaAIG** adalah aplikasi web AI Chatbot interaktif dengan gaya percakapan modern ala **ChatGPT**, transparansi proses pencarian real-time (SSE), serta **Knowledge Graph Explorer** yang terhubung langsung ke **Neo4j Desktop**. Aplikasi ini dibangun khusus untuk ensiklopedia cerita, panduan bermain (*boss*, *enemy*, *puzzle*, *item*, *spell*), OST, lokasi (*Dark World* / *Light World*), serta jalur rute (*Normal*, *Weird Route*, *Sword*, *Shadow Crystal*, *No-Recruit*) pada game **Deltarune (Chapter 1–5)**.
 
 Seluruh tampilan antarmuka mengikuti *design system* pada [DESIGN.md](DESIGN.md) (**Archival Prophecy Codex**: ground Inkstone `#12151F`, Folio `#191D2B`, aksen Prophecy Gold `#E09F3E` & Graph Teal `#2EC4B6`, serta paduan tipografi *Spectral*, *Figtree*, dan *JetBrains Mono*).
 
