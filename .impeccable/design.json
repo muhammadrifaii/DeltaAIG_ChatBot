@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T13:42:00Z",
+  "title": "Design System: DeltaAIG — Archival Prophecy Codex",
+  "extensions": {
+    "colorMeta": {
+      "prophecy-gold": {
+        "role": "primary",
+        "displayName": "Prophecy Gold",
+        "canonical": "oklch(74% 0.14 73)",
+        "tonalRamp": ["#261907", "#47300d", "#6e4b15", "#996a21", "#c5872d", "#e09f3e", "#f0b354", "#fae1b0"]
+      },
+      "prophecy-gold-hover": {
+        "role": "primary",
+        "displayName": "Prophecy Gold Hover",
+        "canonical": "oklch(79% 0.14 75)",
+        "tonalRamp": ["#291c08", "#4d3510", "#755219", "#a37327", "#cf9135", "#f0b354", "#f5c77c", "#fce8c2"]
+      },
+      "graph-teal": {
+        "role": "secondary",
+        "displayName": "Verified Graph Teal",
+        "canonical": "oklch(74% 0.12 184)",
+        "tonalRamp": ["#072421", "#0c3d38", "#125c55", "#197d74", "#21a195", "#2ec4b6", "#5ed6cb", "#b8f0ea"]
+      },
+      "inkstone": {
+        "role": "neutral",
+        "displayName": "Inkstone",
+        "canonical": "oklch(20% 0.02 265)",
+        "tonalRamp": ["#0a0c12", "#12151f", "#191d2b", "#202638", "#2e364f", "#434e70", "#8d95ab", "#f0e7d5"]
+      },
+      "folio": {
+        "role": "neutral",
+        "displayName": "Folio",
+        "canonical": "oklch(23% 0.025 265)",
+        "tonalRamp": ["#0d1018", "#141824", "#191d2b", "#202638", "#2e364f", "#434e70", "#8d95ab", "#e6decb"]
+      },
+      "tablet": {
+        "role": "neutral",
+        "displayName": "Tablet",
+        "canonical": "oklch(27% 0.03 265)",
+        "tonalRamp": ["#0e111a", "#171c29", "#202638", "#2a3249", "#37415e", "#4b587c", "#959db2", "#ece4d2"]
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "canonical": "oklch(17% 0.018 265)",
+        "tonalRamp": ["#07090e", "#0d1018", "#141824", "#1c2131", "#2a3147", "#3f4969", "#858da3", "#e2dac8"]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "oklch(34% 0.04 265)",
+        "tonalRamp": ["#11141f", "#191e2e", "#22293e", "#2e364f", "#434e70", "#5f6c91", "#9ba3b8", "#e8e1d1"]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "oklch(42% 0.05 265)",
+        "tonalRamp": ["#151926", "#202638", "#2c344d", "#434e70", "#5b6991", "#7683a8", "#a8afc4", "#ede6d8"]
+      },
+      "parchment": {
+        "role": "neutral",
+        "displayName": "Parchment",
+        "canonical": "oklch(93% 0.025 85)",
+        "tonalRamp": ["#24211b", "#454035", "#696152", "#918673", "#b8ac96", "#d6ccb8", "#f0e7d5", "#faf6ed"]
+      },
+      "vellum": {
+        "role": "neutral",
+        "displayName": "Vellum",
+        "canonical": "oklch(80% 0.03 88)",
+        "tonalRamp": ["#211f19", "#3f3b31", "#605a4c", "#847c69", "#a89f89", "#c7bfa8", "#dfd9c7", "#f5f2ea"]
+      },
+      "ash": {
+        "role": "neutral",
+        "displayName": "Ash",
+        "canonical": "oklch(67% 0.03 265)",
+        "tonalRamp": ["#191b22", "#313542", "#4b5163", "#676f87", "#8d95ab", "#aab1c2", "#cbd0dc", "#eef0f5"]
+      },
+      "status-connected": {
+        "role": "secondary",
+        "displayName": "Connected Emerald",
+        "canonical": "oklch(80% 0.17 150)",
+        "tonalRamp": ["#082615", "#104527", "#18693c", "#229153", "#2fba6c", "#4ade80", "#82ebaa", "#d0f9df"]
+      },
+      "status-warn": {
+        "role": "secondary",
+        "displayName": "Warning Amber",
+        "canonical": "oklch(77% 0.16 70)",
+        "tonalRamp": ["#261704", "#472c07", "#6e450b", "#996111", "#c78018", "#f59e0b", "#f8bc50", "#fde5b8"]
+      },
+      "status-failed": {
+        "role": "secondary",
+        "displayName": "Failure Rose",
+        "canonical": "oklch(64% 0.21 15)",
+        "tonalRamp": ["#29080e", "#4d101c", "#75192b", "#a3243d", "#cf3050", "#f43f5e", "#f8768c", "#fdcad3"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Thesis", "purpose": "Landing page <h1> prophecy headline." },
+      "headline": { "displayName": "Section Headline", "purpose": "Band headings across landing and database pages." },
+      "title": { "displayName": "Folio Title", "purpose": "Chapter titles and asymmetric feature headings." },
+      "body": { "displayName": "Dialogue Body", "purpose": "Chat messages, prose summaries, and UI copy (60ch–68ch)." },
+      "label": { "displayName": "Codex Ledger Mono", "purpose": "Cypher relationships, Bolt URIs, and tabular durations." }
+    },
+    "shadows": [
+      { "name": "flat-ruled", "value": "none", "purpose": "Surfaces remain flat at rest and hover; depth comes from inkstone luminance steps and 1px rules." }
+    ],
+    "motion": [
+      { "name": "ease-codex", "value": "150ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Snappy state transitions for primary buttons, chips, and border shifts." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary Prophecy Gold action used for form submission and entering the chatbot.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\"><span>Mulai Bertanya</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; background-color: var(--gold, #e09f3e); color: var(--bg-inkstone, #12151f); border: 1px solid var(--gold, #e09f3e); border-radius: 10px; padding: 10px 18px; font-family: var(--font-ui, Figtree, sans-serif); font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease; } .ds-btn-primary:hover { background-color: var(--gold-hover, #f0b354); border-color: var(--gold-hover, #f0b354); } .ds-btn-primary:focus-visible { outline: 2px solid var(--teal, #2ec4b6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Codex Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary Folio surface action for language switches, Neo4j inspection, and node actions.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#2ec4b6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5v14a9 3 0 0 0 18 0V5\"/><path d=\"M3 12a9 3 0 0 0 18 0\"/></svg><span>Cek Koneksi Neo4j</span></button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; background-color: var(--bg-folio, #191d2b); color: var(--ink-parchment, #f0e7d5); border: 1px solid var(--border-rule, #2e364f); border-radius: 10px; padding: 10px 16px; font-family: var(--font-ui, Figtree, sans-serif); font-size: 14px; font-weight: 500; line-height: 1.2; cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease; } .ds-btn-ghost:hover { border-color: var(--gold, #e09f3e); background-color: var(--bg-tablet, #202638); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--teal, #2ec4b6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Hero Query Search Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Recessed Well channel with Graph Teal focus ring and Prophecy Gold caret.",
+      "html": "<label class=\"ds-input-wrap\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#8d95ab\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-input-field\" type=\"text\" placeholder=\"Tanya bos, puzzle, atau lore...\" /></label>",
+      "css": ".ds-input-wrap { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background-color: var(--bg-well, #0d1018); border: 1px solid var(--border-rule, #2e364f); border-radius: 8px; transition: border-color 150ms ease; } .ds-input-wrap:focus-within { border-color: var(--teal, #2ec4b6); } .ds-input-field { width: 100%; background: transparent; border: none; color: var(--ink-parchment, #f0e7d5); caret-color: var(--gold, #e09f3e); font-family: var(--font-ui, Figtree, sans-serif); font-size: 15px; outline: none; } .ds-input-field::placeholder { color: var(--ink-ash, #8d95ab); }"
+    },
+    {
+      "name": "Sample Query Chip",
+      "kind": "chip",
+      "refersTo": "chip-sample",
+      "description": "Selectable verified Deltarune sample prompt pill beneath the hero search well.",
+      "html": "<button class=\"ds-chip-sample\" type=\"button\">Bagaimana cara mengalahkan Jevil di Chapter 1?</button>",
+      "css": ".ds-chip-sample { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border-rule, #2e364f); background-color: var(--bg-folio, #191d2b); color: var(--ink-vellum, #c7bfa8); font-family: var(--font-ui, Figtree, sans-serif); font-size: 13px; text-align: left; cursor: pointer; transition: border-color 150ms ease, color 150ms ease; } .ds-chip-sample:hover { border-color: var(--gold, #e09f3e); color: var(--ink-parchment, #f0e7d5); } .ds-chip-sample:focus-visible { outline: 2px solid var(--teal, #2ec4b6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Folio Ledger Card",
+      "kind": "card",
+      "refersTo": "card-folio",
+      "description": "Flat inkstone-ruled ledger displaying Neo4j node/edge counts and sample traversals.",
+      "html": "<div class=\"ds-card-folio\"><div class=\"ds-ledger-head\"><span>Contoh Relasi Graf Terverifikasi</span><span class=\"ds-mono\">584 nodes · 1,912 rels</span></div><div class=\"ds-ledger-row\"><span>Kris (Hero)</span><span class=\"ds-rel\">[:CAN_CAST]</span><span class=\"ds-target\">Dual Heal · Red Buster</span></div></div>",
+      "css": ".ds-card-folio { background-color: var(--bg-folio, #191d2b); border: 1px solid var(--border-rule, #2e364f); border-radius: 12px; padding: 16px 20px; font-family: var(--font-ui, Figtree, sans-serif); } .ds-ledger-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-rule, #2e364f); font-size: 12px; color: var(--ink-ash, #8d95ab); } .ds-mono { font-family: var(--font-code, monospace); font-variant-numeric: tabular-nums; color: var(--ink-parchment, #f0e7d5); } .ds-ledger-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 10px; font-size: 13px; color: var(--ink-parchment, #f0e7d5); } .ds-rel { font-family: var(--font-code, monospace); font-size: 12px; color: var(--teal, #2ec4b6); background: var(--bg-well, #0d1018); border: 1px solid var(--border-rule, #2e364f); border-radius: 6px; padding: 2px 8px; } .ds-target { color: var(--ink-vellum, #c7bfa8); }"
+    },
+    {
+      "name": "Codex Navigation Bar",
+      "kind": "nav",
+      "refersTo": "card-folio",
+      "description": "Sticky 68px architectural header separating primary view tabs, DB dot, language toggle, and CTA.",
+      "html": "<header class=\"ds-nav-bar\"><span class=\"ds-brand\">DeltaAIG</span><nav class=\"ds-nav-links\"><a class=\"ds-nav-link ds-active\">Beranda</a><a class=\"ds-nav-link\">Chatbot</a><a class=\"ds-nav-link\"><span class=\"ds-dot\"></span>Koneksi Database</a></nav></header>",
+      "css": ".ds-nav-bar { display: flex; align-items: center; justify-content: space-between; height: 68px; padding: 0 24px; background-color: rgba(18, 21, 31, 0.95); border-bottom: 1px solid var(--border-rule, #2e364f); font-family: var(--font-ui, Figtree, sans-serif); } .ds-brand { font-family: var(--font-codex, Spectral, serif); font-size: 21px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink-parchment, #f0e7d5); } .ds-nav-links { display: flex; align-items: center; gap: 4px; } .ds-nav-link { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--ink-vellum, #c7bfa8); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-nav-link:hover { background-color: var(--bg-folio, #191d2b); color: var(--ink-parchment, #f0e7d5); } .ds-nav-link.ds-active { background-color: var(--bg-folio, #191d2b); color: var(--ink-parchment, #f0e7d5); border: 1px solid var(--border-rule, #2e364f); } .ds-dot { width: 8px; height: 8px; border-radius: 999px; background-color: #4ade80; }"
+    },
+    {
+      "name": "7-Stage SSE Status Pill",
+      "kind": "custom",
+      "refersTo": "chip-sample",
+      "description": "Compact status indicator rendered on each SSE retrieval trace step.",
+      "html": "<span class=\"ds-badge-running\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a9 9 0 1 1-6.219-8.56\"/></svg>Berlangsung</span>",
+      "css": ".ds-badge-running { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-ui, Figtree, sans-serif); font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 6px; background-color: rgba(46, 196, 182, 0.15); color: var(--teal, #2ec4b6); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Archival Prophecy Codex",
+    "overview": "DeltaAIG treats Deltarune (Chapters 1–5) lore and live Neo4j graph traversal as an illuminated manuscript carved into dark inkstone slate. Rather than mimicking generic SaaS chat templates or loud neon-gaming chrome, every screen separates scholarly serif headings (Spectral) from neutral sans-serif dialogue and interface controls (Figtree) and crisp monospace Cypher metrics (JetBrains Mono).\n\nSurfaces rely on quiet tonal stepping and deliberate 1px structural hairlines instead of decorative glow or blurry gradients. Prophecy Gold is rationed exclusively for primary user actions, while Verified Graph Teal traces live Neo4j focus rings, schema edges, and real-time Server-Sent Events (SSE) execution.",
+    "keyCharacteristics": [
+      "Editorial Serif + Technical Sans + Mono Triad: Spectral anchors all narrative titles while Figtree carries dialogue and JetBrains Mono locks tabular Cypher labels, Bolt URIs, and pipeline durations.",
+      "Ruled Inkstone Planes: Depth is built by stepping between Well (#0d1018), Inkstone (#12151f), Folio (#191d2b), and Tablet (#202638) framed by 1px rules (#2e364f).",
+      "Authentic Media Restraint: Official Deltarune pixel art and Store screenshots sit inside crisp, uncropped aspect-video dark wells so in-game HUDs and text remain readable.",
+      "Bilingual Structural Parity: Every label, placeholder, pipeline state, and prompt template preserves equivalent scannable density across Indonesian (id) and English (en)."
+    ],
+    "rules": [
+      {
+        "name": "The Rationed Gold Rule",
+        "body": "Prophecy Gold (#e09f3e) marks user agency (submit buttons, active chapter borders, caret); never paint backgrounds, banners, or body text gold.",
+        "section": "colors"
+      },
+      {
+        "name": "The Monospace Ledger Rule",
+        "body": "Every count (584 nodes · 1,912 rels), Cypher label ([:DROPS]), Bolt URI, and SSE duration uses JetBrains Mono with font-variant-numeric: tabular-nums so numbers align vertically.",
+        "section": "typography"
+      },
+      {
+        "name": "The Zero-Shadow Tonal Step Rule",
+        "body": "Surfaces elevate by lightening slate inkstone values (#12151f -> #191d2b -> #202638) and sharpening rules rather than casting soft grey or colored drop shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do enforce The Rationed Gold Rule: keep #e09f3e strictly for primary CTAs, text selection, carets, and active borders.",
+      "Do frame official Deltarune media inside aspect-video dark wells (#0d1018) using object-contain when native artwork aspect ratios differ from 16:9.",
+      "Do render every Cypher relationship name, Bolt URI, count, and pipeline duration in JetBrains Mono with .tabular-nums.",
+      "Do maintain single-line button labels (white-space: nowrap) and concise input placeholders that fit comfortably inside 390px mobile widths."
+    ],
+    "donts": [
+      "Don't add glowing neon purple shadows, blurry radial mesh gradients, or rounded sub-cards nested inside .codex-tablet panels (use 1px divide-y/divide-x rules instead).",
+      "Don't wrap text headlines in decorative uppercase pill kickers or eyebrows above headings.",
+      "Don't crop pixel-art HUD screenshots (KRIS / SUSIE / RALSEI bars) or repeat the same screenshot across multiple landing sections.",
+      "Don't render fake counts, simulated Neo4j statuses, or expose database credentials in frontend components."
+    ]
+  }
+}
