@@ -25,7 +25,7 @@ class Settings:
 
     SQLITE_DB_PATH: Path = (ROOT_DIR / os.getenv("SQLITE_DB_PATH", "data/deltaaig_chat.db")).resolve()
     VECTOR_INDEX_DIR: Path = (ROOT_DIR / os.getenv("VECTOR_INDEX_DIR", "data/vector_index")).resolve()
-    EMBEDDING_MODEL: str = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2").strip()
+    EMBEDDING_MODEL: str = os.getenv("EMBEDDING_MODEL", "intfloat/multilingual-e5-small").strip()
 
     QUERY_TIMEOUT_SECONDS: float = max(2.0, min(60.0, float(os.getenv("QUERY_TIMEOUT_SECONDS", "12"))))
     MAX_RESULT_ROWS: int = max(5, min(100, int(os.getenv("MAX_RESULT_ROWS", "30"))))

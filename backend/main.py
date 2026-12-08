@@ -33,11 +33,20 @@ from database import (
     utcnow,
 )
 from neo4j_client import (
+    CypherValidationError,
+    DEFAULT_NEOVIS_OVERVIEW_CYPHER,
     Neo4jConnectionError,
+    Neo4jQueryError,
+    build_label_filter_cypher,
+    build_node_neighborhood_cypher,
+    build_nodes_by_ids_cypher,
+    build_relationship_filter_cypher,
+    build_search_neovis_cypher,
     fetch_node_neighborhood,
     fetch_overview_graph,
     fetch_subgraph_by_keywords,
     inspect_schema,
+    run_neovis_cypher,
     test_connection,
 )
 from rag_pipeline import run_pipeline_sse
@@ -97,6 +106,18 @@ class ChatRequest(BaseModel):
 
 class FeedbackBody(BaseModel):
     feedback: str | None = Field(default=None, pattern="^(like|dislike)$")
+
+
+class NeovisQueryRequest(BaseModel):
+    cypher: str = Field(..., min_length=6, max_length=5000)
+    params: dict[str, Any] | None = None
+    limit: int = Field(default=120, ge=1, le=400)
+
+
+class NeovisNodesRequest(BaseModel):
+    node_ids: list[str] = Field(default_factory=list, max_length=150)
+    limit: int = Field(default=35, ge=1, le=35)
+    intent: str | None = Field(default=None, max_length=40)
 
 
 # ------------------------------------------------------------------
@@ -160,6 +181,8 @@ def graph_search(q: str = Query(..., min_length=1, max_length=120)):
     try:
         terms = [t.strip().lower() for t in q.split() if len(t.strip()) >= 2] or [q.strip().lower()]
         return fetch_subgraph_by_keywords(terms, limit_nodes=24)
+    except Neo4jQueryError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Neo4jConnectionError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
@@ -168,6 +191,126 @@ def graph_search(q: str = Query(..., min_length=1, max_length=120)):
 def graph_node_detail(node_id: str):
     try:
         return fetch_node_neighborhood(node_id, limit=40)
+    except Neo4jQueryError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Neo4jConnectionError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+# ------------------------------------------------------------------
+# Neovis.js (NeoVis.js v2) Secure Backend Proxy Endpoints
+# ------------------------------------------------------------------
+@app.get("/api/graph/neovis/config")
+def neovis_config():
+    """Return safe, credential-free Neo4j metadata & default Cypher presets for Neovis.js."""
+    status = test_connection()
+    return {
+        "mode": "backend-proxy",
+        "connected": status["connected"],
+        "uri": status["uri"],
+        "database": status["database"],
+        "total_nodes": status["total_nodes"],
+        "total_relationships": status["total_relationships"],
+        "labels": status["labels"],
+        "relationship_types": status["relationship_types"],
+        "default_cypher": DEFAULT_NEOVIS_OVERVIEW_CYPHER,
+        "error": status["error"],
+    }
+
+
+@app.post("/api/graph/neovis/query")
+def neovis_query(body: NeovisQueryRequest):
+    """Execute a validated read-only Cypher query and return Neovis.js v2 native records."""
+    try:
+        return run_neovis_cypher(body.cypher, params=body.params or {}, limit=body.limit)
+    except (CypherValidationError, Neo4jQueryError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Neo4jConnectionError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/api/graph/neovis/overview")
+def neovis_overview(limit: int = Query(default=65, ge=5, le=250)):
+    cypher = (
+        "MATCH (a)-[r]->(b)\n"
+        "WHERE (a:Hero OR a:Chapter OR a:Route OR a:Boss)\n"
+        "  AND (b:Chapter OR b:Hero OR b:Boss OR b:Spell OR b:RouteStage)\n"
+        "RETURN a, r, b\n"
+        f"LIMIT {limit}"
+    )
+    try:
+        return run_neovis_cypher(cypher, limit=limit)
+    except Neo4jConnectionError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/api/graph/neovis/label/{label}")
+def neovis_by_label(label: str, limit: int = Query(default=80, ge=5, le=300)):
+    try:
+        cypher = build_label_filter_cypher(label, limit=limit)
+        return run_neovis_cypher(cypher, limit=limit)
+    except CypherValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Neo4jConnectionError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/api/graph/neovis/relationship/{rel_type}")
+def neovis_by_relationship(rel_type: str, limit: int = Query(default=80, ge=5, le=300)):
+    try:
+        cypher = build_relationship_filter_cypher(rel_type, limit=limit)
+        return run_neovis_cypher(cypher, limit=limit)
+    except CypherValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Neo4jConnectionError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/api/graph/neovis/search")
+def neovis_search(q: str = Query(..., min_length=1, max_length=120), limit: int = Query(default=100, ge=5, le=300)):
+    try:
+        terms = [t.strip().lower() for t in q.split() if len(t.strip()) >= 2] or [q.strip().lower()]
+        cypher = build_search_neovis_cypher(limit_nodes=24, limit_edges=limit)
+        return run_neovis_cypher(cypher, params={"terms": terms}, limit=limit)
+    except Neo4jQueryError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Neo4jConnectionError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/api/graph/neovis/node/{node_id:path}")
+def neovis_node_neighborhood(node_id: str, limit: int = Query(default=45, ge=5, le=200)):
+    try:
+        cypher = build_node_neighborhood_cypher(limit=limit)
+        return run_neovis_cypher(cypher, params={"node_id": node_id}, limit=limit)
+    except Neo4jQueryError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Neo4jConnectionError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.post("/api/graph/neovis/nodes")
+def neovis_nodes_by_ids(body: NeovisNodesRequest):
+    clean_ids = [str(nid).strip() for nid in body.node_ids if str(nid).strip()]
+    if not clean_ids:
+        return {
+            "records": [],
+            "element_id_map": {"nodes": {}, "edges": {}, "by_element_id": {}},
+            "stats": {"record_count": 0, "node_count": 0, "edge_count": 0, "labels": [], "relationship_types": []},
+            "cypher": "",
+            "database": settings.NEO4J_DATABASE,
+        }
+    try:
+        is_bio = body.intent == "character_biography"
+        cypher = build_nodes_by_ids_cypher(limit=body.limit, intent=body.intent)
+        return run_neovis_cypher(
+            cypher,
+            params={"node_ids": clean_ids},
+            limit=body.limit,
+            biography_only=is_bio,
+        )
+    except Neo4jQueryError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Neo4jConnectionError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
@@ -335,7 +478,17 @@ def chat_stream(req: ChatRequest, db: Session = Depends(get_db)):
         sess.updated_at = utcnow()
         db.commit()
 
-    history_ctx = [{"role": m.role, "content": m.content} for m in sess.messages[-6:]]
+    # Pass prior conversation turns (excluding the just-added current user question) with referenced entities
+    prior_messages = sess.messages[:-1] if (not req.regenerate_message_id and sess.messages) else sess.messages
+    history_ctx = [
+        {
+            "role": m.role,
+            "content": m.content,
+            "rewritten_query": m.rewritten_query,
+            "entities": [ref.source_name for ref in (m.references or []) if ref.source_name],
+        }
+        for m in prior_messages[-6:]
+    ]
     session_id = sess.id
     session_title = sess.title
 

@@ -405,7 +405,7 @@ export function LandingPage({ t, lang, setLang, dbStatus, onStartChat, onOpenDb,
           <div>
             <div className="text-[#f0e7d5] font-medium mb-3">{t.footerColTech}</div>
             <ul className="space-y-2 text-[#8d95ab] tabular-nums">
-              <li>Neo4j Desktop ({nodeCount} Nodes)</li>
+              <li>Neo4j Desktop + Neovis.js ({nodeCount} Nodes)</li>
               <li>FastAPI SSE + Groq LLM</li>
               <li>all-MiniLM-L6-v2 + SQLite</li>
             </ul>

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Cpu, Database, RefreshCw, XCircle } from 'lucide-react';
+import { CheckCircle2, Cpu, Database, Network, RefreshCw, XCircle } from 'lucide-react';
+import { DEFAULT_NODE_COLOR, LABEL_COLORS } from '../utils/neovisConfig';
 
-export function DatabasePage({ t, dbStatus, onRefresh, onBuildVector, onBackToChat }) {
+export function DatabasePage({ t, dbStatus, onRefresh, onBuildVector, onBackToChat, onExploreInGraph }) {
   const [loading, setLoading] = useState(false);
   const [building, setBuilding] = useState(false);
   const [buildMsg, setBuildMsg] = useState(null);
@@ -38,6 +39,16 @@ export function DatabasePage({ t, dbStatus, onRefresh, onBuildVector, onBackToCh
             <p className="mt-2.5 text-[16px] text-[#c7bfa8] max-w-[65ch]">{t.dbSub}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
+            {onExploreInGraph && (
+              <button
+                type="button"
+                onClick={() => onExploreInGraph({ type: 'overview' })}
+                className="btn-codex-ghost cursor-pointer"
+              >
+                <Network className="w-4 h-4 text-[#2ec4b6]" />
+                <span>{t.kgExploreLabel}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onBackToChat}
@@ -145,14 +156,26 @@ export function DatabasePage({ t, dbStatus, onRefresh, onBuildVector, onBackToCh
                 {t.dbLabelsTitle} ({dbStatus?.labels?.length || 0})
               </h3>
             </div>
-            <div className="space-y-2 max-h-[340px] scroll-area">
+            <div className="space-y-1.5 max-h-[340px] scroll-area">
               {(dbStatus?.labels || []).map((item) => (
-                <div key={item.label} className="flex items-center justify-between py-2 border-b border-[#2e364f]/60 last:border-none text-[14px]">
-                  <span className="font-medium text-[#f0e7d5]">{item.label}</span>
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => onExploreInGraph?.({ type: 'label', label: item.label })}
+                  title={t.kgExploreLabel}
+                  className="w-full text-left flex items-center justify-between py-2 px-2.5 rounded-[8px] hover:bg-[#202638] border-b border-[#2e364f]/60 last:border-none text-[14px] transition-colors cursor-pointer group"
+                >
+                  <span className="flex items-center gap-2 font-medium text-[#f0e7d5] group-hover:text-[#e09f3e] transition-colors">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: LABEL_COLORS[item.label] || DEFAULT_NODE_COLOR }}
+                    />
+                    {item.label}
+                  </span>
                   <span className="px-2.5 py-0.5 rounded-[6px] bg-[#0d1018] border border-[#2e364f] text-[12px] font-mono text-[#4ade80]">
                     {item.count}
                   </span>
-                </div>
+                </button>
               ))}
               {(!dbStatus?.labels || dbStatus.labels.length === 0) && (
                 <p className="text-[14px] text-[#8d95ab]">—</p>
@@ -167,14 +190,22 @@ export function DatabasePage({ t, dbStatus, onRefresh, onBuildVector, onBackToCh
                 {t.dbRelTypesTitle} ({dbStatus?.relationship_types?.length || 0})
               </h3>
             </div>
-            <div className="space-y-2 max-h-[340px] scroll-area">
+            <div className="space-y-1.5 max-h-[340px] scroll-area">
               {(dbStatus?.relationship_types || []).map((item) => (
-                <div key={item.type} className="flex items-center justify-between py-2 border-b border-[#2e364f]/60 last:border-none text-[14px]">
-                  <span className="font-mono text-[13px] text-[#f0e7d5]">{item.type}</span>
+                <button
+                  key={item.type}
+                  type="button"
+                  onClick={() => onExploreInGraph?.({ type: 'relationship', relType: item.type })}
+                  title={t.kgExploreLabel}
+                  className="w-full text-left flex items-center justify-between py-2 px-2.5 rounded-[8px] hover:bg-[#202638] border-b border-[#2e364f]/60 last:border-none text-[14px] transition-colors cursor-pointer group"
+                >
+                  <span className="font-mono text-[13px] text-[#f0e7d5] group-hover:text-[#2ec4b6] transition-colors">
+                    {item.type}
+                  </span>
                   <span className="px-2.5 py-0.5 rounded-[6px] bg-[#0d1018] border border-[#2e364f] text-[12px] font-mono text-[#2ec4b6]">
                     {item.count}
                   </span>
-                </div>
+                </button>
               ))}
               {(!dbStatus?.relationship_types || dbStatus.relationship_types.length === 0) && (
                 <p className="text-[14px] text-[#8d95ab]">—</p>

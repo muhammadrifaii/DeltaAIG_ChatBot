@@ -1,6 +1,6 @@
 # DeltaAIG — Web AI Chatbot Berbasis Neo4j Knowledge Graph (*Deltarune* Chapter 1–5)
 
-**DeltaAIG** adalah aplikasi web AI Chatbot interaktif dengan gaya percakapan modern ala **ChatGPT**, transparansi proses pencarian real-time (SSE) ala **AskQuran**, serta **Knowledge Graph Explorer** yang terhubung langsung ke **Neo4j Desktop**. Aplikasi ini dibangun khusus untuk ensiklopedia cerita, panduan bermain (*boss*, *enemy*, *puzzle*, *item*, *spell*), OST, lokasi (*Dark World* / *Light World*), serta jalur rute (*Normal*, *Weird Route*, *Sword*, *Shadow Crystal*, *No-Recruit*) pada game **Deltarune (Chapter 1–5)**.
+**DeltaAIG** adalah aplikasi web AI Chatbot interaktif dengan gaya percakapan modern ala **ChatGPT**, transparansi proses pencarian real-time (SSE), serta **Knowledge Graph Explorer** yang terhubung langsung ke **Neo4j Desktop**. Aplikasi ini dibangun khusus untuk ensiklopedia cerita, panduan bermain (*boss*, *enemy*, *puzzle*, *item*, *spell*), OST, lokasi (*Dark World* / *Light World*), serta jalur rute (*Normal*, *Weird Route*, *Sword*, *Shadow Crystal*, *No-Recruit*) pada game **Deltarune (Chapter 1–5)**.
 
 Seluruh tampilan antarmuka mengikuti *design system* pada [DESIGN.md](DESIGN.md) (**Archival Prophecy Codex**: ground Inkstone `#12151F`, Folio `#191D2B`, aksen Prophecy Gold `#E09F3E` & Graph Teal `#2EC4B6`, serta paduan tipografi *Spectral*, *Figtree*, dan *JetBrains Mono*).
 
@@ -14,7 +14,7 @@ Seluruh tampilan antarmuka mengikuti *design system* pada [DESIGN.md](DESIGN.md)
   - **LLM:** Groq Cloud API (`openai/gpt-oss-120b` via `GROQ_API_KEY`).
   - **Vector Search Lokal:** `sentence-transformers/all-MiniLM-L6-v2` + NumPy cosine similarity (`data/vector_index/`).
   - **Reranking:** Penggabungan skor *cosine similarity* + kecocokan entitas graf dengan *threshold* terukur.
-- **Frontend:** React 19, Vite, Tailwind CSS v4 (`@theme` sesuai [DESIGN.md](DESIGN.md)), Lucide Icons, dan *interactive SVG Force-Directed Graph*.
+- **Frontend:** React 19, Vite, Tailwind CSS v4 (`@theme` sesuai [DESIGN.md](DESIGN.md)), Lucide Icons, dan **Neovis.js (`neovis.js` v2.1.0)** untuk visualisasi interaktif Graph Database Neo4j.
 - **Multi-Bahasa (i18n):** Bahasa Indonesia (`id`) & English (`en`) untuk seluruh UI, Pipeline Trace, dan bahasa jawaban AI.
 
 ---
@@ -48,13 +48,15 @@ DeltaAIG_ChatBot/
 │       ├── index.css             # Token DESIGN.md (@theme, Tiempos/Source Serif 4, Inter)
 │       ├── App.jsx
 │       ├── i18n/translations.js  # Kamus terjemahan ID & EN
-│       ├── utils/markdown.jsx
+│       ├── utils/
+│       │   ├── markdown.jsx
+│       │   └── neovisConfig.js   # Konfigurasi Neovis.js v2 (label, relasi, warna, ukuran, visConfig)
 │       └── components/
 │           ├── LandingPage.jsx
 │           ├── Sidebar.jsx
 │           ├── ChatPanel.jsx
 │           ├── PipelineTrace.jsx
-│           ├── KnowledgeGraphPanel.jsx
+│           ├── KnowledgeGraphPanel.jsx  # Visualisasi Graph Neo4j berbasis Neovis.js
 │           ├── DatabasePage.jsx
 │           ├── BookmarksView.jsx
 │           └── SettingsModal.jsx

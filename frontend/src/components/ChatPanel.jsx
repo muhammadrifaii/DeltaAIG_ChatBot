@@ -251,7 +251,7 @@ export function ChatPanel({
                           type="button"
                           onClick={() => {
                             setActiveRef(ref);
-                            onFocusReferenceNode(ref.node_id, msg.graph_snapshot);
+                            onFocusReferenceNode(ref.node_id, msg.graph_snapshot, msg.references);
                           }}
                           className="text-left p-3.5 rounded-[10px] border border-[#2e364f] bg-[#191d2b] hover:border-[#2ec4b6] transition-colors cursor-pointer"
                         >

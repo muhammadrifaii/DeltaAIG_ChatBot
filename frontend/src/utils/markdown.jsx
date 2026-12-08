@@ -1,6 +1,6 @@
 import React from 'react';
 
-function renderInline(text) {
+function renderInlineSegment(text, keyPrefix = '') {
   const parts = [];
   const regex = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g;
   let last = 0;
@@ -13,15 +13,26 @@ function renderInline(text) {
     }
     const token = match[0];
     if (token.startsWith('**') && token.endsWith('**')) {
-      parts.push(<strong key={key++} className="font-semibold text-[#f0e7d5]">{token.slice(2, -2)}</strong>);
+      parts.push(
+        <strong key={`${keyPrefix}b${key++}`} className="font-semibold text-[#f0e7d5]">
+          {token.slice(2, -2)}
+        </strong>
+      );
     } else if (token.startsWith('`') && token.endsWith('`')) {
       parts.push(
-        <code key={key++} className="px-1.5 py-0.5 rounded-[6px] bg-[#0d1018] border border-[#2e364f] text-[#2ec4b6] text-[13px] font-mono">
+        <code
+          key={`${keyPrefix}c${key++}`}
+          className="px-1.5 py-0.5 rounded-[6px] bg-[#0d1018] border border-[#2e364f] text-[#2ec4b6] text-[13px] font-mono"
+        >
           {token.slice(1, -1)}
         </code>
       );
     } else if (token.startsWith('*') && token.endsWith('*')) {
-      parts.push(<em key={key++} className="text-[#f0e7d5]/90">{token.slice(1, -1)}</em>);
+      parts.push(
+        <em key={`${keyPrefix}i${key++}`} className="text-[#f0e7d5]/90">
+          {token.slice(1, -1)}
+        </em>
+      );
     }
     last = match.index + token.length;
   }
@@ -29,6 +40,27 @@ function renderInline(text) {
     parts.push(text.slice(last));
   }
   return parts;
+}
+
+function renderInline(text) {
+  const cleaned = String(text || '')
+    .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+    .replace(/<\/?(?:p|div)>/gi, '<br>');
+  const segments = cleaned.split(/<br\s*\/?>/gi);
+  if (segments.length === 1) {
+    return renderInlineSegment(segments[0], 's0-');
+  }
+  const out = [];
+  segments.forEach((seg, idx) => {
+    const trimmedSeg = seg.trim();
+    if (idx > 0) {
+      out.push(<br key={`br-${idx}`} />);
+    }
+    if (trimmedSeg) {
+      out.push(...renderInlineSegment(trimmedSeg, `s${idx}-`));
+    }
+  });
+  return out;
 }
 
 export function MarkdownContent({ content }) {

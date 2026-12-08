@@ -26,10 +26,9 @@ export default function App() {
   const [messages, setMessages] = useState([]);
   const [bookmarks, setBookmarks] = useState([]);
 
-  // Knowledge Graph panel state (default open on desktop >= 1024px, closed on mobile so chat is unobstructed)
+  // Knowledge Graph panel state (Neovis.js — default open on desktop >= 1024px, closed on mobile)
   const [kgOpen, setKgOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true));
-  const [graphData, setGraphData] = useState({ nodes: [], edges: [] });
-  const [selectedNode, setSelectedNode] = useState(null);
+  const [graphRequest, setGraphRequest] = useState(() => ({ type: 'overview', ts: Date.now() }));
 
   // Streaming state
   const [isStreaming, setIsStreaming] = useState(false);
@@ -76,13 +75,8 @@ export default function App() {
     }
   }, []);
 
-  const loadGraphOverview = useCallback(async () => {
-    try {
-      const data = await apiJson('/api/graph/overview?limit=55');
-      setGraphData(data);
-    } catch {
-      // Neo4j might be offline
-    }
+  const requestGraphOverview = useCallback(() => {
+    setGraphRequest({ type: 'overview', ts: Date.now() });
   }, []);
 
   useEffect(() => {
@@ -119,8 +113,7 @@ export default function App() {
   const handleNewChat = async () => {
     setActiveSessionId(null);
     setMessages([]);
-    setSelectedNode(null);
-    loadGraphOverview();
+    requestGraphOverview();
   };
 
   const handleSelectSession = async (id) => {
@@ -128,13 +121,29 @@ export default function App() {
       const data = await apiJson(`/api/sessions/${id}`);
       setActiveSessionId(data.id);
       setMessages(data.messages || []);
-      setSelectedNode(null);
-      // Restore latest message's Neo4j graph snapshot if available
-      const lastWithGraph = [...(data.messages || [])].reverse().find((m) => m.graph_snapshot?.nodes?.length > 0);
+      // Restore latest message's relevant Neo4j graph context in Neovis.js
+      const lastWithGraph = [...(data.messages || [])]
+        .reverse()
+        .find((m) => m.graph_snapshot?.nodes?.length > 0 || m.references?.length > 0);
       if (lastWithGraph) {
-        setGraphData(lastWithGraph.graph_snapshot);
+        const snap = lastWithGraph.graph_snapshot;
+        const refIds = (lastWithGraph.references || []).map((r) => r.node_id).filter(Boolean);
+        const snapIds = snap?.node_ids || (snap?.nodes || []).map((n) => n.id).filter(Boolean);
+        const relevantIds =
+          snapIds.length > 0 && snapIds.length <= 15
+            ? snapIds
+            : refIds.length > 0
+            ? refIds
+            : snapIds;
+        setGraphRequest({
+          type: 'chat-graph',
+          nodeIds: relevantIds,
+          graphSnapshot: snap,
+          intent: snap?.intent || null,
+          ts: Date.now(),
+        });
       } else {
-        loadGraphOverview();
+        requestGraphOverview();
       }
     } catch {
       // Ignore
@@ -257,7 +266,13 @@ export default function App() {
             setStreamingContent((prev) => prev + (payload.delta || ''));
           } else if (eventName === 'final') {
             if (payload.graph?.nodes?.length > 0) {
-              setGraphData(payload.graph);
+              setGraphRequest({
+                type: 'chat-graph',
+                nodeIds: payload.graph.node_ids || payload.graph.nodes.map((n) => n.id).filter(Boolean),
+                graphSnapshot: payload.graph,
+                intent: payload.graph.intent || payload.intent || null,
+                ts: Date.now(),
+              });
             }
             if (payload.message) {
               setMessages((prev) => [...prev, payload.message]);
@@ -308,37 +323,41 @@ export default function App() {
     }
   };
 
-  const handleExpandNode = async (nodeId) => {
-    try {
-      const sub = await apiJson(`/api/graph/node/${encodeURIComponent(nodeId)}`);
-      setGraphData((prev) => {
-        const nodeMap = new Map((prev.nodes || []).map((n) => [n.id, n]));
-        const edgeMap = new Map((prev.edges || []).map((e) => [e.id, e]));
-        (sub.nodes || []).forEach((n) => nodeMap.set(n.id, n));
-        (sub.edges || []).forEach((e) => edgeMap.set(e.id, e));
-        return { nodes: [...nodeMap.values()], edges: [...edgeMap.values()] };
-      });
-    } catch {
-      // Ignore
-    }
-  };
-
-  const handleSearchGraph = async (q) => {
-    try {
-      const sub = await apiJson(`/api/graph/search?q=${encodeURIComponent(q)}`);
-      setGraphData(sub);
-      setSelectedNode(null);
-    } catch {
-      // Ignore
-    }
-  };
-
-  const handleFocusReferenceNode = (nodeId, msgGraph) => {
+  const handleFocusReferenceNode = (nodeId, msgGraph, msgRefs = []) => {
     setKgOpen(true);
-    const sourceGraph = msgGraph?.nodes?.length ? msgGraph : graphData;
-    if (msgGraph?.nodes?.length) setGraphData(msgGraph);
-    const found = (sourceGraph?.nodes || []).find((n) => n.id === nodeId);
-    if (found) setSelectedNode(found);
+    const snap = msgGraph?.nodes?.length ? msgGraph : null;
+    const refIds = (msgRefs || []).map((r) => r.node_id).filter(Boolean);
+    const snapIds = snap ? snap.node_ids || snap.nodes.map((n) => n.id).filter(Boolean) : [];
+    const relevantIds =
+      snapIds.length > 0 && snapIds.length <= 15
+        ? snapIds
+        : refIds.length > 0
+        ? refIds
+        : snapIds;
+    if (relevantIds.length > 0) {
+      if (nodeId && !relevantIds.includes(nodeId)) relevantIds.push(nodeId);
+      setGraphRequest({
+        type: 'chat-graph',
+        nodeIds: relevantIds,
+        graphSnapshot: snap,
+        intent: snap?.intent || null,
+        focusNodeId: nodeId,
+        ts: Date.now(),
+      });
+    } else if (nodeId) {
+      setGraphRequest({
+        type: 'chat-graph',
+        nodeIds: [nodeId],
+        focusNodeId: nodeId,
+        ts: Date.now(),
+      });
+    }
+  };
+
+  const handleExploreInGraph = (req) => {
+    setActiveView('chat');
+    setKgOpen(true);
+    setGraphRequest({ ...req, ts: Date.now() });
   };
 
   const handleBuildVector = async () => {
@@ -360,14 +379,13 @@ export default function App() {
         dbStatus={dbStatus}
         onStartChat={() => {
           setActiveView('chat');
-          if (graphData.nodes.length === 0) loadGraphOverview();
+          requestGraphOverview();
         }}
         onOpenDb={() => {
           setActiveView('database');
           refreshDbStatus();
         }}
         onSelectSample={(q) => {
-          if (graphData.nodes.length === 0) loadGraphOverview();
           runChatStream(q);
         }}
       />
@@ -419,9 +437,7 @@ export default function App() {
             onFocusReferenceNode={handleFocusReferenceNode}
             kgOpen={kgOpen}
             onToggleKg={() => {
-              const next = !kgOpen;
-              setKgOpen(next);
-              if (next && graphData.nodes.length === 0) loadGraphOverview();
+              setKgOpen((prev) => !prev);
             }}
             onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
             sidebarCollapsed={sidebarCollapsed}
@@ -432,9 +448,9 @@ export default function App() {
           {kgOpen && (
             <KnowledgeGraphPanel
               t={t}
-              graphData={graphData}
-              selectedNode={selectedNode}
-              setSelectedNode={setSelectedNode}
+              lang={lang}
+              dbStatus={dbStatus}
+              graphRequest={graphRequest}
               onAskAboutNode={(node) => {
                 const prompt =
                   lang === 'id'
@@ -442,9 +458,6 @@ export default function App() {
                     : `Explain details about ${node.display_name} (${node.primary_label}) and its relationships in Deltarune.`;
                 runChatStream(prompt);
               }}
-              onExpandNode={handleExpandNode}
-              onLoadOverview={loadGraphOverview}
-              onSearchGraph={handleSearchGraph}
               onClose={() => setKgOpen(false)}
             />
           )}
@@ -476,6 +489,7 @@ export default function App() {
             onRefresh={refreshDbStatus}
             onBuildVector={handleBuildVector}
             onBackToChat={() => setActiveView('chat')}
+            onExploreInGraph={handleExploreInGraph}
           />
         </div>
       )}
